@@ -7,6 +7,30 @@ try {
   await p.goto(process.env.APP_URL || "http://127.0.0.1:8000");
   const click = (name) =>
     p.getByRole("button", { name, exact: true }).first().click();
+  for (const [width, height] of [
+    [1440, 900],
+    [1280, 800],
+    [768, 1024],
+    [390, 844],
+  ]) {
+    await p.setViewportSize({ width, height });
+    await p.waitForSelector(".hero");
+    await p.evaluate(() => document.fonts.ready);
+    await p.screenshot({
+      path: "screens/" + width + "-welcome.png",
+      fullPage: true,
+    });
+    if (
+      await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)
+    )
+      throw Error("Landing overflow at " + width);
+    await click("Создать аккаунт");
+    await p.locator("input[type=email]").waitFor();
+    await p.screenshot({ path: "screens/" + width + "-register.png" });
+    await click("На главную");
+  }
+  await p.locator("#unused").fill("2000");
+  await p.getByText("24 000 ₽ за год").waitFor();
   await click("Открыть демоверсию");
   await p.waitForSelector(".summary");
   for (const [width, height] of [
@@ -34,7 +58,7 @@ try {
           () => document.documentElement.scrollWidth > innerWidth,
         )
       )
-        console.log("overflow", width, name);
+        throw Error("Overflow at " + width + " on " + name);
       await p.screenshot({ path: "screens/" + width + "-" + i + ".png" });
       if (i === 7) await click("Закрыть");
     }
@@ -66,6 +90,10 @@ try {
   await p.getByLabel("Тёмная тема").check();
   await click("Обзор");
   await p.screenshot({ path: "screens/dark.png" });
+  await click("Настройки");
+  await p.getByLabel("Тёмная тема").uncheck();
+  await click("Обзор");
+  await p.screenshot({ path: "screens/light.png" });
   console.log("smoke ok");
 } finally {
   await browser.close();

@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { ArrowRight } from "lucide-react";
+import { Welcome, AuthPreview } from "./Welcome";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { api, Brand, type Run } from "./common";
 
 const titles = {
-  login: "Вход",
-  register: "Регистрация",
+  login: "Вход в аккаунт",
+  register: "Создайте аккаунт",
   forgot: "Восстановление пароля",
   verify: "Задайте пароль",
   reset: "Новый пароль",
@@ -27,6 +28,7 @@ export function Auth({
   reload: () => Promise<void>;
   clear: () => void;
 }) {
+  const [welcome, showWelcome] = useState(!link);
   const [mode, setMode] = useState<Mode>((link?.[1] as Mode) || "login");
   const [notice, setNotice] = useState("");
   const [address, setAddress] = useState("");
@@ -35,6 +37,8 @@ export function Auth({
   const request = mode === "register" || mode === "forgot";
   function change(next: Mode, message = "") {
     clear();
+    showWelcome(false);
+    window.scrollTo(0, 0);
     setMode(next);
     setNotice(message);
     setSent(false);
@@ -67,112 +71,138 @@ export function Auth({
       await reload();
     }
   }
+  function launch() {
+    run(async () => {
+      await api("demo", {});
+      await reload();
+    });
+  }
+  if (welcome)
+    return (
+      <Welcome
+        login={() => change("login")}
+        register={() => change("register")}
+        demo={demo ? launch : undefined}
+        busy={busy}
+      />
+    );
   return (
-    <section>
-      <Brand />
-      <h1>{titles[mode]}</h1>
-      {notice && <p role="status">{notice}</p>}
-      {sent && localMail && (
-        <a href="http://127.0.0.1:8025" target="_blank" rel="noreferrer">
-          Открыть локальную почту Mailpit
-        </a>
-      )}
-      {request && !sent && (
-        <p>
-          {localMail
-            ? "В локальном режиме письма доступны только в Mailpit."
-            : mode === "register"
-              ? "Отправим ссылку для подтверждения адреса."
-              : "Отправим ссылку для смены пароля."}
-        </p>
-      )}
-      {sent ? (
-        <p>Повторный запрос доступен через минуту.</p>
-      ) : (
-        <form
-          key={mode}
-          onSubmit={(e) => {
-            e.preventDefault();
-            const form = new FormData(e.currentTarget);
-            run(() => submit(form));
-          }}
-        >
-          {!finish && (
-            <label>
-              Электронная почта
-              <input
-                type="email"
-                name="email"
-                value={address}
-                onChange={(e) => setAddress(e.target.value)}
-                autoComplete="email"
-                required
-              />
-            </label>
-          )}
-          {!request && (
-            <label>
-              Пароль
-              <input
-                placeholder="От 8 символов"
-                name="password"
-                type="password"
-                autoComplete={finish ? "new-password" : "current-password"}
-                minLength={8}
-                maxLength={128}
-                required
-              />
-            </label>
-          )}
-          {finish && (
-            <label>
-              Повторите пароль
-              <input
-                name="repeat"
-                type="password"
-                autoComplete="new-password"
-                minLength={8}
-                maxLength={128}
-                required
-              />
-            </label>
-          )}
-          <button disabled={busy} className="primary">
-            {finish
-              ? "Сохранить пароль"
-              : request
-                ? "Отправить ссылку"
-                : "Войти"}
+    <div className="access">
+      <div className="authPane">
+        <div className="between">
+          <Brand />
+          <button
+            className="link"
+            onClick={() => {
+              change("login");
+              showWelcome(true);
+            }}
+          >
+            <ArrowLeft />
+            На главную
           </button>
-        </form>
-      )}
-      {sent && (
-        <button disabled={busy} onClick={() => change(mode)}>
-          Вернуться к вводу почты
-        </button>
-      )}
-      {mode === "login" ? (
-        <>
-          <button onClick={() => change("forgot")}>Забыли пароль?</button>
-          <button onClick={() => change("register")}>Создать аккаунт</button>
-          {demo && (
-            <button
-              className="outline"
-              disabled={busy}
-              onClick={() =>
-                run(async () => {
-                  await api("demo", {});
-                  await reload();
-                })
-              }
+        </div>
+        <section>
+          <h1>{titles[mode]}</h1>
+          {notice && <p role="status">{notice}</p>}
+          {sent && localMail && (
+            <a href="http://127.0.0.1:8025" target="_blank" rel="noreferrer">
+              Открыть локальную почту Mailpit
+            </a>
+          )}
+          {request && !sent && (
+            <p>
+              {localMail
+                ? "В локальном режиме письма доступны только в Mailpit."
+                : mode === "register"
+                  ? "Отправим ссылку для подтверждения адреса."
+                  : "Отправим ссылку для смены пароля."}
+            </p>
+          )}
+          {sent ? (
+            <p>Повторный запрос доступен через минуту.</p>
+          ) : (
+            <form
+              key={mode}
+              onSubmit={(e) => {
+                e.preventDefault();
+                const form = new FormData(e.currentTarget);
+                run(() => submit(form));
+              }}
             >
-              Открыть демоверсию <ArrowRight />
+              {!finish && (
+                <label>
+                  Электронная почта
+                  <input
+                    type="email"
+                    placeholder="name@example.com"
+                    name="email"
+                    value={address}
+                    onChange={(e) => setAddress(e.target.value)}
+                    autoComplete="email"
+                    required
+                  />
+                </label>
+              )}
+              {!request && (
+                <label>
+                  Пароль
+                  <input
+                    placeholder="От 8 символов"
+                    name="password"
+                    type="password"
+                    autoComplete={finish ? "new-password" : "current-password"}
+                    minLength={8}
+                    maxLength={128}
+                    required
+                  />
+                </label>
+              )}
+              {finish && (
+                <label>
+                  Повторите пароль
+                  <input
+                    name="repeat"
+                    type="password"
+                    autoComplete="new-password"
+                    minLength={8}
+                    maxLength={128}
+                    required
+                  />
+                </label>
+              )}
+              <button disabled={busy} className="primary">
+                {finish
+                  ? "Сохранить пароль"
+                  : request
+                    ? "Отправить ссылку"
+                    : "Войти"}
+              </button>
+            </form>
+          )}
+          {sent && (
+            <button disabled={busy} onClick={() => change(mode)}>
+              Вернуться к вводу почты
             </button>
           )}
-        </>
-      ) : (
-        <button onClick={() => change("login")}>Вернуться ко входу</button>
-      )}
-    </section>
+          {mode === "login" ? (
+            <>
+              <button onClick={() => change("forgot")}>Забыли пароль?</button>
+              <button onClick={() => change("register")}>
+                Создать аккаунт
+              </button>
+              {demo && (
+                <button className="outline" disabled={busy} onClick={launch}>
+                  Открыть демоверсию <ArrowRight />
+                </button>
+              )}
+            </>
+          ) : (
+            <button onClick={() => change("login")}>Вернуться ко входу</button>
+          )}
+        </section>
+      </div>
+      <AuthPreview />
+    </div>
   );
 }

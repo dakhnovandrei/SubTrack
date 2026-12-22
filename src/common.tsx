@@ -8,7 +8,7 @@ import {
   siNotion,
   siYoutube,
 } from "simple-icons";
-import { Layers, ChevronLeft, ChevronRight } from "lucide-react";
+import { ShieldCheck, ChevronLeft, ChevronRight } from "lucide-react";
 import {
   ResponsiveContainer,
   BarChart,
@@ -130,8 +130,10 @@ export function Logo({ name }: { name: string }) {
 export function Brand() {
   return (
     <div className="brand">
-      <Layers size={26} strokeWidth={2.6} />
-      SubTrack
+      <ShieldCheck strokeWidth={2.5} />
+      <span>
+        Sub<em>Track</em>
+      </span>
     </div>
   );
 }
@@ -227,12 +229,14 @@ export function Graph({
                 axisLine={false}
                 tickLine={false}
                 tickMargin={10}
+                tick={{ fill: "var(--muted)" }}
                 fontSize={12}
               />
               <YAxis
                 width={47}
                 axisLine={false}
                 tickLine={false}
+                tick={{ fill: "var(--muted)" }}
                 fontSize={11}
                 tickFormatter={(v) =>
                   Number(v).toLocaleString("ru", { notation: "compact" })

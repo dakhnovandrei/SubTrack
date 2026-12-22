@@ -15,6 +15,7 @@ try {
   assert(health.local_mail, "Mailpit required");
   async function request(mode) {
     await page.goto(base);
+    if (mode === "reset") await click("Войти");
     await click(mode === "verify" ? "Создать аккаунт" : "Забыли пароль?");
     await page.locator("[name=email]").fill(address);
     await click("Отправить ссылку");
@@ -58,7 +59,9 @@ try {
     await page.waitForSelector(".summary");
     await click("Настройки");
     await click("Выйти");
-    await page.locator("[name=email]").waitFor();
+    await page
+      .getByRole("button", { name: "Создать аккаунт", exact: true })
+      .waitFor();
     console.log(mode, "ok");
   }
 } finally {

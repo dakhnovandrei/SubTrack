@@ -1,28 +1,43 @@
 @import "tailwindcss";
 :root {
-  --bg: #f7f8f6;
-  --paper: white;
-  --text: #202420;
-  --muted: #737973;
-  --line: #e3e6e1;
-  --green: #29483b;
-  --soft: #e5ede7;
-  --bar: #46715d;
-  --warn: #b77924;
-  --red: #b84040;
+  color-scheme: light;
+  --bg: #f4f7fb;
+  --paper: #fff;
+  --raised: #edf3f9;
+  --sidebar: #fff;
+  --text: #111b30;
+  --muted: #586880;
+  --line: #dce4ef;
+  --green: #00775e;
+  --accent: #12c69a;
+  --onAccent: #041c1b;
+  --soft: #d9f6ec;
+  --bar: #10a985;
+  --cyan: #168ba9;
+  --warn: #ab6007;
+  --red: #b53945;
+  --tint: #fff1f1;
+  --dangerLine: #f8ccce;
 }
 .dark {
   color-scheme: dark;
-  --bg: #151916;
-  --paper: #202622;
-  --text: #edf1ed;
-  --muted: #acb6ae;
-  --line: #383f3a;
-  --green: #abcfbb;
-  --soft: #30473c;
-  --bar: #8dbea3;
-  --warn: #e3ad60;
-  --red: #ed8585;
+  --bg: #0b0e17;
+  --paper: #111726;
+  --raised: #192135;
+  --sidebar: #0e1320;
+  --text: #f4f7ff;
+  --muted: #a0abc1;
+  --line: #252e42;
+  --green: #35dcaf;
+  --accent: #14c999;
+  --onAccent: #031b19;
+  --soft: #10302f;
+  --bar: #20c69d;
+  --cyan: #57d4ee;
+  --warn: #f4ba62;
+  --red: #ff8586;
+  --tint: #281c2b;
+  --dangerLine: #623343;
 }
 body {
   background: var(--bg);
@@ -49,7 +64,7 @@ a {
 }
 button {
   justify-content: center;
-  transition: background 0.15s;
+  transition: background-color 0.15s;
   border-radius: 7px;
   min-height: 34px;
   font-weight: 500;
@@ -121,7 +136,7 @@ aside {
   position: fixed;
   inset: 0 auto 0 0;
   width: 218px;
-  background: var(--paper);
+  background: var(--sidebar);
   border-right: 1px solid var(--line);
   display: flex;
   flex-direction: column;
@@ -129,13 +144,17 @@ aside {
 }
 .brand {
   font-size: 22px;
-  color: var(--green);
+  color: var(--text);
   font-weight: 750;
   gap: 9px;
 }
 .brand svg {
-  width: 27px;
-  height: 27px;
+  width: 33px;
+  height: 33px;
+  padding: 6px;
+  border-radius: 9px;
+  color: var(--onAccent);
+  background: var(--accent);
 }
 aside .brand {
   margin: 0 12px 37px;
@@ -200,13 +219,18 @@ header {
   min-height: 39px;
 }
 .primary,
-.chosen,
-.chosen:hover {
-  background: #29483b;
-  color: white;
+.cell.chosen,
+.cell.chosen:hover {
+  background: var(--accent);
+  color: var(--onAccent);
+  font-weight: 680;
 }
 .primary:hover {
-  background: #395c4d;
+  background: #39dfb3;
+}
+.primary:disabled {
+  background: var(--raised);
+  color: var(--muted);
 }
 .outline,
 .bell,
@@ -312,11 +336,11 @@ section {
 .cell small:first-child {
   text-transform: capitalize;
 }
-.chosen {
-  background: #29483b;
+.cell.chosen small {
+  color: inherit;
 }
-.chosen small {
-  color: white;
+.cell.chosen .dot {
+  background: currentColor;
 }
 .cell i {
   height: 5px;
@@ -390,9 +414,9 @@ b {
   color: var(--red);
 }
 .trial {
-  background: #faf0df;
-  color: #885816;
-  border: 1px solid #eedcbb;
+  background: var(--tint);
+  color: var(--red);
+  border: 1px solid var(--dangerLine);
   padding: 16px;
   text-align: left;
   font-size: 13px;
@@ -400,7 +424,7 @@ b {
   border-radius: 10px;
 }
 .trial:hover {
-  background: #faebd1;
+  background: color-mix(in srgb, var(--tint), var(--red) 9%);
 }
 .trial svg:last-child {
   margin-left: auto;
@@ -447,7 +471,7 @@ textarea {
   width: 100%;
 }
 input[type="checkbox"] {
-  accent-color: #29483b;
+  accent-color: var(--accent);
   width: 16px;
   height: 16px;
   flex: none;
@@ -499,7 +523,7 @@ td {
 .shade {
   position: fixed;
   inset: 0;
-  background: #141e193d;
+  background: #03061499;
   z-index: 5;
 }
 .drawer {
@@ -535,21 +559,113 @@ td {
   max-width: 520px;
 }
 .auth {
-  margin: auto;
-  min-height: 100dvh;
+  margin: 0;
   width: 100%;
-  display: grid;
-  place-items: center;
-  padding: 18px;
+  padding: 0;
 }
-.auth section {
-  width: min(380px, 100%);
-  display: grid;
-  gap: 15px;
-  padding: 30px;
+em {
+  font-style: normal;
+  color: var(--green);
 }
-.auth h1 {
-  font-size: 22px;
+:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
+}
+input,
+textarea,
+select {
+  background: var(--raised);
+  border-color: var(--line);
+}
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted);
+}
+input:focus,
+textarea:focus,
+select:focus {
+  outline: 2px solid var(--green);
+  outline-offset: 0;
+}
+input[type="file"]::file-selector-button {
+  background: var(--soft);
+  color: var(--green);
+  padding: 7px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  margin-right: 12px;
+}
+h1,
+h2 {
+  font-weight: 710;
+}
+aside nav .active {
+  box-shadow: inset 3px 0 var(--accent);
+}
+aside button:hover,
+.tableRow:not(.heading):hover,
+.payment:hover,
+.arrows button:hover,
+.bell:hover {
+  background-color: var(--raised);
+}
+aside nav button {
+  margin-bottom: 7px;
+}
+.summary .amount {
+  font-weight: 730;
+  color: var(--green);
+}
+.stats span:first-child {
+  color: var(--cyan);
+  font-weight: 600;
+}
+.cell {
+  background: var(--raised);
+}
+.bell i {
+  background: var(--red);
+}
+.payment.upcomingTrial .warn,
+.upcomingTrial > b {
+  color: var(--red);
+}
+.payment.upcomingTrial {
+  background: var(--tint);
+  border: 1px solid var(--dangerLine);
+  border-radius: 8px;
+  width: calc(100% + 18px);
+  padding: 11px 8px;
+  margin: 3px -9px;
+}
+.payment.upcomingTrial + .payment {
+  border-top: none;
+}
+.payment.upcomingTrial:hover {
+  border-color: var(--red);
+}
+.drawer {
+  border-left: 1px solid var(--line);
+}
+.alert {
+  max-width: 90vw;
+  width: max-content;
+  background: var(--tint);
+}
+.outline {
+  outline-style: none;
+}
+.tabs .active {
+  border: 1px solid color-mix(in srgb, var(--accent), transparent 65%);
+}
+@media (min-width: 1001px) {
+  .tableRow:not(.heading) {
+    padding: 14px 8px;
+    border-radius: 6px;
+  }
+  .heading {
+    padding-inline: 8px;
+  }
 }
 @media (max-width: 1120px) {
   aside {
@@ -597,7 +713,10 @@ td {
   nav {
     display: flex;
   }
-  nav button {
+  aside nav .active {
+    box-shadow: none;
+  }
+  aside nav button {
     flex-direction: column;
     justify-content: center;
     gap: 4px;
@@ -727,12 +846,6 @@ td {
   }
   .striptitle {
     margin-top: 16px;
-  }
-  .auth {
-    padding: 10px;
-  }
-  .auth section {
-    padding: 20px;
   }
 }
 @media (max-width: 760px) {

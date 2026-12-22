@@ -31,6 +31,7 @@ import {
 import { Drawer, List, ImportPage } from "./manage";
 import "@fontsource-variable/inter";
 import "./style.css";
+import "./welcome.css";
 const pages = [
   "Обзор",
   "Подписки",
@@ -66,7 +67,7 @@ function App() {
     [month, monthTo] = useState(0),
     [day, choose] = useState(""),
     [selected, pick] = useState<number[]>([]),
-    [dark, theme] = useState(localStorage.theme === "dark"),
+    [dark, theme] = useState(localStorage.subtrackTheme !== "light"),
     [saving, save] = useState({ month: "0", year: "0" }),
     [busy, lock] = useState(false);
   const reload = async () => {
@@ -115,7 +116,7 @@ function App() {
   }, []);
   useEffect(() => {
     document.documentElement.classList.toggle("dark", dark);
-    localStorage.theme = dark ? "dark" : "light";
+    localStorage.subtrackTheme = dark ? "dark" : "light";
   }, [dark]);
   useEffect(() => {
     let active = true;
@@ -221,11 +222,11 @@ function App() {
               style={{
                 width: (value / total) * 100 + "%",
                 background: [
-                  "#386453",
-                  "#91ae99",
-                  "#cb9958",
-                  "#8596ad",
-                  "#ac93a1",
+                  "var(--bar)",
+                  "var(--cyan)",
+                  "#f5b760",
+                  "#fd8081",
+                  "#9e9af8",
                 ][i % 5],
               }}
             />
@@ -261,7 +262,19 @@ function App() {
         </button>
       ))}
       {visible.map(({ s, day: d }) => (
-        <button className="payment" key={s.id + d} onClick={() => open(s)}>
+        <button
+          className={
+            "payment " +
+            (s.status === "trial" &&
+            s.trial! >= today &&
+            s.trial! <= date(today, 7) &&
+            s.next === d
+              ? "upcomingTrial"
+              : "")
+          }
+          key={s.id + d}
+          onClick={() => open(s)}
+        >
           <Logo name={s.icon || s.name} />
           <span className="grow">
             <b>{s.name}</b>
