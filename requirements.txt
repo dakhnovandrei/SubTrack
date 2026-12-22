@@ -1,0 +1,14 @@
+fastapi>=0.120,<1
+uvicorn
+sqlalchemy>=2.0.44,<2.1
+psycopg[binary]
+alembic
+celery[redis]>=5.6
+PyJWT
+argon2-cffi
+email-validator
+python-dateutil
+tzdata
+pytest
+httpx
+ruff

@@ -1,0 +1,17 @@
+.venv/
+node_modules/
+dist/
+*.db
+*.log
+.env
+__pycache__/
+.*cache/
+ref*.png
+refs.py
+celerybeat*
+
+.env.*
+!.env.example
+*.pem
+*.key
+*.sqlite*

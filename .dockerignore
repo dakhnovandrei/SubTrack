@@ -1,0 +1,14 @@
+.venv
+.pytest_cache
+.ruff_cache
+.env
+.git
+*.db
+*.log
+*.png
+node_modules
+dist
+screens
+**/__pycache__
+*.py
+*.mjs
